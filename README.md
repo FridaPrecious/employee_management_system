@@ -6,6 +6,7 @@ A system for HR to manage employees information
 A full-featured, production-ready employee management system built with Django REST Framework and modern web technologies. This application provides complete CRUD operations with robust validation, search functionality, and a sleek dark-themed user interface.
 
 ## Table of Contents
+-[Overview](#OVERVIEW)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
@@ -19,9 +20,31 @@ A full-featured, production-ready employee management system built with Django R
 - [Contributing](#contributing)
 - [License](#license)
 
-## OVERVIEW
+###  OVERVIEW
 
+### 1. Landing Page
+![Landing Page](static/Images/landing.jpg)
 
+### 2. Add New Employee
+![Add Employee](static/Images/new.jpg)
+
+### 3. Edit Employee
+![Edit Employee](static/Images/edit.jpg)
+
+### 4. View Employee Details
+![View Employee](static/Images/view.jpg)
+
+### 5. Search and Filters
+![Search Filters](static/Images/search.jpg)
+
+### 6. Duplicate Email Validation
+![Duplicate Email](static/Images/emails.jpg)
+
+### 7. Delete Employee
+![Delete Employee](static/Images/delete.jpg)
+
+### 8. System Terminal
+![Terminal](static/Images/BTS.jpg)
 
 ##  Features
 
