@@ -3,8 +3,7 @@ const urlsToCache = [
   '/',
   '/static/css/style.css',
   '/static/js/app.js',
-  '/static/manifest.json',
-  '/offline/'
+  '/static/manifest.json'
 ];
 
 // Install service worker
@@ -14,6 +13,9 @@ self.addEventListener('install', event => {
       .then(cache => {
         console.log('Opened cache');
         return cache.addAll(urlsToCache);
+      })
+      .catch(err => {
+        console.log('Cache add failed:', err);
       })
   );
 });
@@ -26,12 +28,12 @@ self.addEventListener('fetch', event => {
         // Clone the response
         const responseClone = response.clone();
         
-        // Cache successful responses
-        caches.open(CACHE_NAME).then(cache => {
-          if (event.request.method === 'GET') {
+        // Cache successful responses for GET requests
+        if (event.request.method === 'GET') {
+          caches.open(CACHE_NAME).then(cache => {
             cache.put(event.request, responseClone);
-          }
-        });
+          });
+        }
         
         return response;
       })
@@ -44,6 +46,10 @@ self.addEventListener('fetch', event => {
           // Return offline page for navigation requests
           if (event.request.mode === 'navigate') {
             return caches.match('/offline/');
+          }
+          // For images, return a simple placeholder
+          if (event.request.url.includes('.png') || event.request.url.includes('.jpg')) {
+            return new Response('', { status: 200 });
           }
           return new Response('Offline', { status: 503 });
         });

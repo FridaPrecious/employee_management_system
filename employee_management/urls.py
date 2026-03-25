@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.urls import path
-from employees import views
 from django.views.generic import TemplateView
+from employees import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),

@@ -19,6 +19,28 @@ document.getElementById('employeeForm').addEventListener('submit', async (e) => 
         salary: parseFloat(document.getElementById('salary').value)
     };
     
+    // Validate required fields
+    if (!employee.firstName) {
+        showMessage('First name is required', 'error');
+        return;
+    }
+    if (!employee.lastName) {
+        showMessage('Last name is required', 'error');
+        return;
+    }
+    if (!employee.email) {
+        showMessage('Email is required', 'error');
+        return;
+    }
+    if (!employee.department) {
+        showMessage('Department is required', 'error');
+        return;
+    }
+    if (isNaN(employee.salary) || employee.salary <= 0) {
+        showMessage('Salary must be greater than 0', 'error');
+        return;
+    }
+    
     if (currentEditId) {
         await updateEmployee(currentEditId, employee);
     } else {
@@ -101,6 +123,7 @@ function validateEmailComprehensive(email) {
 }
 
 async function createEmployee(employee) {
+    // Email validation
     const emailValidation = validateEmailComprehensive(employee.email);
     
     if (!emailValidation.valid) {
@@ -131,20 +154,45 @@ async function createEmployee(employee) {
             body: JSON.stringify(employee)
         });
         
+        const data = await response.json();
+        
         if (response.ok) {
             showMessage('Employee added successfully!', 'success');
             resetForm();
             loadEmployees();
         } else {
-            const error = await response.json();
-            showMessage('Error: ' + (error.error || JSON.stringify(error)), 'error');
+            // Handle different error formats
+            let errorMessage = '';
+            if (data.error) {
+                if (typeof data.error === 'object') {
+                    // Handle field-specific errors
+                    errorMessage = Object.values(data.error).flat().join(', ');
+                } else {
+                    errorMessage = data.error;
+                }
+            } else if (data.message) {
+                errorMessage = data.message;
+            } else if (data.details) {
+                errorMessage = data.details;
+            } else {
+                errorMessage = JSON.stringify(data);
+            }
+            
+            // Handle duplicate email error
+            if (errorMessage.toLowerCase().includes('unique') || errorMessage.toLowerCase().includes('duplicate')) {
+                showMessage('This email address is already registered. Please use a different email.', 'error');
+            } else {
+                showMessage(`Error: ${errorMessage}`, 'error');
+            }
         }
     } catch (error) {
-        showMessage('Error adding employee', 'error');
+        console.error('Error:', error);
+        showMessage('Network error. Please check if the server is running.', 'error');
     }
 }
 
 async function updateEmployee(id, employee) {
+    // Email validation
     const emailValidation = validateEmailComprehensive(employee.email);
     
     if (!emailValidation.valid) {
@@ -175,35 +223,62 @@ async function updateEmployee(id, employee) {
             body: JSON.stringify(employee)
         });
         
+        const data = await response.json();
+        
         if (response.ok) {
             showMessage('Employee updated successfully!', 'success');
             resetForm();
             loadEmployees();
         } else {
-            const error = await response.json();
-            showMessage('Error: ' + (error.error || JSON.stringify(error)), 'error');
+            let errorMessage = '';
+            if (data.error) {
+                if (typeof data.error === 'object') {
+                    errorMessage = Object.values(data.error).flat().join(', ');
+                } else {
+                    errorMessage = data.error;
+                }
+            } else if (data.message) {
+                errorMessage = data.message;
+            } else if (data.details) {
+                errorMessage = data.details;
+            } else {
+                errorMessage = JSON.stringify(data);
+            }
+            
+            if (errorMessage.toLowerCase().includes('unique') || errorMessage.toLowerCase().includes('duplicate')) {
+                showMessage('This email address is already registered. Please use a different email.', 'error');
+            } else {
+                showMessage(`Error: ${errorMessage}`, 'error');
+            }
         }
     } catch (error) {
-        showMessage('Error updating employee', 'error');
+        console.error('Error:', error);
+        showMessage('Network error. Please check if the server is running.', 'error');
     }
 }
 
 async function loadEmployees() {
     try {
         const response = await fetch(API_URL);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
         allEmployees = await response.json();
         displayEmployees(allEmployees);
         updateStats(allEmployees);
     } catch (error) {
         console.error('Error loading employees:', error);
         const tbody = document.getElementById('employeesTableBody');
-        tbody.innerHTML = '<tr><td colspan="6" class="loading">Error loading employees</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="loading">Error loading employees. Please check if the server is running.</td></tr>';
+        showMessage('Failed to load employees. Make sure the server is running.', 'error');
     }
 }
 
 function updateStats(employees) {
     const statsSection = document.getElementById('statsSection');
-    if (employees.length === 0) {
+    if (!employees || employees.length === 0) {
         statsSection.style.display = 'none';
         return;
     }
@@ -222,7 +297,7 @@ function updateStats(employees) {
 function displayEmployees(employees) {
     const tbody = document.getElementById('employeesTableBody');
     
-    if (employees.length === 0) {
+    if (!employees || employees.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="loading">No employees found</td></tr>';
         return;
     }
@@ -311,10 +386,12 @@ async function deleteEmployee(id) {
                 showMessage('Employee deleted successfully!', 'success');
                 loadEmployees();
             } else {
-                showMessage('Error deleting employee', 'error');
+                const data = await response.json();
+                showMessage(`Error: ${data.message || 'Failed to delete employee'}`, 'error');
             }
         } catch (error) {
-            showMessage('Error deleting employee', 'error');
+            console.error('Error:', error);
+            showMessage('Network error. Please check if the server is running.', 'error');
         }
     }
 }
@@ -399,7 +476,7 @@ function showMessage(msg, type) {
     
     setTimeout(() => {
         messageDiv.style.display = 'none';
-    }, 3000);
+    }, 4000);
 }
 
 window.onclick = function(event) {

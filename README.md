@@ -1,7 +1,7 @@
-# employee_management_system
+# Employee Management System
+
 A system for HR to manage employees information
 
-# Employee Management System
 
 A full-featured, production-ready employee management system built with Django REST Framework and modern web technologies. This application provides complete CRUD operations with robust validation, search functionality, and a sleek dark-themed user interface.
 
@@ -18,6 +18,10 @@ A full-featured, production-ready employee management system built with Django R
 - [Screenshots](#screenshots)
 - [Contributing](#contributing)
 - [License](#license)
+
+## OVERVIEW
+
+
 
 ##  Features
 
@@ -76,6 +80,7 @@ A full-featured, production-ready employee management system built with Django R
 - **Virtual Environment**: Python dependency isolation
 
 ##  Project Structure
+```
 employee-management-system/
 ├── employee_management/ # Django project settings
 │ ├── init.py
@@ -101,7 +106,7 @@ employee-management-system/
 ├── requirements.txt # Python dependencies
 ├── .gitignore # Git ignore file
 └── README.md # Project documentation
-
+```
 
 ##  Installation Guide
 
